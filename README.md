@@ -2,7 +2,7 @@
 
 拍照前，先知道光會從哪裡來。
 
-KOYOMI 是手機用的攝影規劃 App。它告訴你太陽、月亮和銀河幾點會在哪個方向，幫你找出它們對上山、塔或建築的日子，也能在現場算曝光、景深和星軌。不知道怎麼拍時，還有附圖的構圖指南。
+KOYOMI 是手機用的攝影規劃 App。它告訴你太陽、月亮和銀河幾點會在哪個方向，幫你找出它們對上山、塔或建築的日子，也能在現場算曝光、景深和星軌。不知道怎麼拍時，還有附照片的構圖指南。
 
 **打開 App：<https://wind9901.github.io/Koyomi/>**
 
@@ -59,11 +59,12 @@ KOYOMI 是手機用的攝影規劃 App。它告訴你太陽、月亮和銀河幾
 
 ### 工具：構圖指南
 
-十個主題，每個主題四種拍法，各附示意圖、步驟和起始設定：人像、孩子與家庭、風景、雪景、日出日落、星空銀河、城市夜景、街拍、建築、美食與靜物。
+十個主題，每個主題四種拍法，各附範例照片、步驟和起始設定：人像、孩子與家庭、風景、雪景、日出日落、星空銀河、城市夜景、街拍、建築、美食與靜物。
 
 - 焦段和光圈會依你選的相機換算，也會列出接下來的黃金或藍調時刻。
 - 按「用相機對著構圖」，構圖線會疊在 AR 的取景框裡。
 - 按「把構圖線套在我的照片上」，可以檢查拍過的照片。照片只在手機裡開啟，不會上傳。
+- 「孩子與家庭」用示意圖。按「換成我的照片」可以放自己家的照片，只存在這支手機，不會上傳，也不在「複製備份」的內容裡。
 
 構圖線有三分、中央、對角線、三角形、螺旋、框中框、16:9 和 1:1。
 
@@ -132,13 +133,57 @@ KOYOMI 是手機用的攝影規劃 App。它告訴你太陽、月亮和銀河幾
 | `js/draw.js` | 天空與時間軸繪圖 |
 | `js/app.js` | 狀態、規劃、天象、計畫 |
 | `js/tools.js` | 刻度盤與九個工具 |
-| `js/guide.js` | 構圖指南、示意圖與構圖線 |
+| `js/guide.js` | 構圖指南與構圖線 |
+| `img/guide/` | 構圖指南的範例照片，檔名是「主題-第幾種拍法」 |
 | `js/ar.js` | 相機、方向感測與 AR 繪圖 |
 | `sw.js` | 離線快取 |
 
 - 新增相機：在 `js/calc.js` 的 `CAMS` 加一行。
 - 新增內建地點：在 `js/data.js` 的 `SPOTS` 加一行。
-- 新增拍法：在 `js/guide.js` 的 `THEMES` 加一筆。
+- 新增拍法：在 `js/guide.js` 的 `THEMES` 加一筆，照片裁成 3:2 或 2:3 放進 `img/guide/`。`ov` 是畫在照片上的線，座標以橫幅 300×200、直幅 200×300 計算。
 - 新增檔案：記得把路徑加進 `sw.js` 的 `FILES`，並把檔案開頭的版本往上加一號。
 
 使用的函式庫：[astronomy-engine](https://github.com/cosinekitty/astronomy) 2.1.19（MIT）、[Leaflet](https://leafletjs.com/) 1.9.4（BSD-2-Clause）。
+
+## 範例照片來源
+
+構圖指南的 36 張照片來自 Unsplash 攝影師，經 Wikimedia Commons 取得，授權都標示為 CC0。照片經過裁切和壓縮。
+
+| 檔名 | 攝影師 | 原圖 |
+|---|---|---|
+| portrait-1 | Jeremy Bishop | [Curly hair and freckles man](https://commons.wikimedia.org/wiki/File:Curly_hair_and_freckles_man_%28Unsplash%29.jpg) |
+| portrait-2 | Aleks Dahlberg | [The Girl](https://commons.wikimedia.org/wiki/File:The_Girl_%28Unsplash%29.jpg) |
+| portrait-3 | Uğur Gürcüoğlu | [Welder in a workshop](https://commons.wikimedia.org/wiki/File:Welder_in_a_workshop_%28Unsplash%29.jpg) |
+| portrait-4 | Allef Vinicius | [Hiding Behind Leaves](https://commons.wikimedia.org/wiki/File:Hiding_Behind_Leaves_%28Unsplash%29.jpg) |
+| land-1 | Ales Krivec | [Climbing flowers in the mountains](https://commons.wikimedia.org/wiki/File:Climbing_flowers_in_the_mountains_%28Unsplash%29.jpg) |
+| land-2 | Ján Jakub Naništa | [Winding road](https://commons.wikimedia.org/wiki/File:Winding_road_%28Unsplash%29.jpg) |
+| land-3 | Grace Caadiang | [Ocean coast at sunset](https://commons.wikimedia.org/wiki/File:Ocean_coast_at_sunset_%28Unsplash%29.jpg) |
+| land-4 | Jakob Owens | [Man near a green waterfall](https://commons.wikimedia.org/wiki/File:Man_near_a_green_waterfall_%28Unsplash%29.jpg) |
+| snow-1 | Brigitta Schneiter | [Alone in a winter's night](https://commons.wikimedia.org/wiki/File:Alone_in_a_winter%27s_night_%28Unsplash%29.jpg) |
+| snow-2 | Pete Bellis | [Hooded woman in snow](https://commons.wikimedia.org/wiki/File:Hooded_woman_in_snow_%28Unsplash%29.jpg) |
+| snow-3 | Jaxon Stevens | [Forest snow in sun](https://commons.wikimedia.org/wiki/File:Forest_snow_in_sun_%28Unsplash%29.jpg) |
+| snow-4 | freestocks.org | [Olsztyn, Poland](https://commons.wikimedia.org/wiki/File:Olsztyn,_Poland_%28Unsplash_5867BKGyCu4%29.jpg) |
+| sunset-1 | Igor Kasalovic | [Male silhouette Sydney sunset](https://commons.wikimedia.org/wiki/File:Male_silhouette_Sydney_sunset_%28Unsplash%29.jpg) |
+| sunset-2 | Cody Weiher | [Ocean sunset](https://commons.wikimedia.org/wiki/File:Ocean_sunset_%28Unsplash%29.jpg) |
+| sunset-3 | Johannes Plenio | [Beautiful mountain reflection](https://commons.wikimedia.org/wiki/File:Beautiful_mountain_reflection_%28Unsplash%29.jpg) |
+| sunset-4 | Nathan Anderson | [Mountains in Silverthorne during sunset](https://commons.wikimedia.org/wiki/File:Mountains_in_Silverthorne_during_sunset_%28Unsplash%29.jpg) |
+| stars-1 | Allen Cai | [Pigeon Point Lighthouse, Pescadero, United States](https://commons.wikimedia.org/wiki/File:Pigeon_Point_Lighthouse,_Pescadero,_United_States_%28Unsplash%29.jpg) |
+| stars-2 | Rodrigo Soares | [Milky Way Arc over Yosemite](https://commons.wikimedia.org/wiki/File:Milky_Way_Arc_over_Yosemite_%28Unsplash%29.jpg) |
+| stars-3 | Greg Rakozy | [Man Stars Goblin Valley](https://commons.wikimedia.org/wiki/File:Man_Stars_Goblin_Valley_%28Unsplash%29.jpg) |
+| stars-4 | Nathan Anderson | [Star Trail Trees Rooftop](https://commons.wikimedia.org/wiki/File:Star_Trail_Trees_Rooftop_%28Unsplash%29.jpg) |
+| night-1 | Davide Cantelli | [New York skyline with light trails](https://commons.wikimedia.org/wiki/File:New_York_skyline_with_light_trails_%28Unsplash%29.jpg) |
+| night-2 | Kyle Murfin | [Traffic light trails in LA](https://commons.wikimedia.org/wiki/File:Traffic_light_trails_in_LA_%28Unsplash%29.jpg) |
+| night-3 | Todd Diemer | [Umbrella California St rain](https://commons.wikimedia.org/wiki/File:Umbrella_California_St_rain_%28Unsplash%29.jpg) |
+| night-4 | Khachik Simonian | [Cobblestone street at night](https://commons.wikimedia.org/wiki/File:Cobblestone_street_at_night_%28Unsplash%29.jpg) |
+| street-1 | Bulkan Evcimen | [You need light to create shadows](https://commons.wikimedia.org/wiki/File:You_need_light_to_create_shadows_%28Unsplash%29.jpg) |
+| street-2 | Himanshu Singh Gurjar | [Woman in dadar tunnel](https://commons.wikimedia.org/wiki/File:Woman_in_dadar_tunnel_%28Unsplash%29.jpg) |
+| street-3 | Henrique Félix | [People at pedestrian crossing](https://commons.wikimedia.org/wiki/File:People_at_pedestrian_crossing_%28Unsplash%29.jpg) |
+| street-4 | Redd Angelo | [Holding hands with shadow](https://commons.wikimedia.org/wiki/File:Holding_hands_with_shadow_%28Unsplash%29.jpg) |
+| arch-1 | Harry Sandhu | [Symmetrical Hotel.](https://commons.wikimedia.org/wiki/File:Symmetrical_Hotel._%28Unsplash%29.jpg) |
+| arch-2 | Jonathan Denney | [Fade away.](https://commons.wikimedia.org/wiki/File:Fade_away._%28Unsplash%29.jpg) |
+| arch-3 | Loic Djim | [Square windows in gray facade](https://commons.wikimedia.org/wiki/File:Square_windows_in_gray_facade_%28Unsplash%29.jpg) |
+| arch-4 | chuttersnap | [Spiral staircase](https://commons.wikimedia.org/wiki/File:Spiral_staircase_%28Unsplash%29.jpg) |
+| food-1 | Anthony Delanoix | [Breakfast table with pancakes](https://commons.wikimedia.org/wiki/File:Breakfast_table_with_pancakes_%28Unsplash%29.jpg) |
+| food-2 | PICSELI | [Coffee and cookies](https://commons.wikimedia.org/wiki/File:Coffee_and_cookies_%28Unsplash%29.jpg) |
+| food-3 | Lizette Carrasco | [Bowl of Ramen](https://commons.wikimedia.org/wiki/File:Bowl_of_Ramen_%28Unsplash_1RyWImEc7K4%29.jpg) |
+| food-4 | Filipa Campos | [Still Life at Casal Moinho 2](https://commons.wikimedia.org/wiki/File:Still_Life_at_Casal_Moinho_2_%28Unsplash%29.jpg) |
