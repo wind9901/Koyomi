@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>KOYOMI 攝影曆</title>
+<meta name="claude:search" content="Photography planning app in Traditional Chinese for phones. Plan shots by sun, moon and Milky Way position on a live sky panorama or map, find dates when the moon or sun lines up with a subject, look around an AR sky, and use calculators for ND exposure, depth of field, field of view, time-lapse, sharp stars and star trails. Similar to a field ephemeris or photo planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KOYOMI">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141518);--ink:light-dark(#15171a,#f2f1ee);--mut:light-dark(#5d636c,#a5a9b1);--line:light-dark(#e1e4e8,#2d3036);--fill:light-dark(#f2f3f5,#202226);--acc:light-dark(#c93a18,#ff8259);--on:light-dark(#fff,#1b0d08);--sun:light-dark(#d98200,#ffb545);--moon:light-dark(#4e5fb3,#a8b6ff);--mw:light-dark(#0b7f86,#5fd0ca);--mlit:light-dark(#f4d27a,#f3e3b3);--mdark:light-dark(#3a4154,#3a4154);--sharp:light-dark(#ffd9cc,#57301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow Semi Condensed","PingFang TC","Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:start;touch-action:manipulation}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}main>section{max-width:1080px;margin:auto;padding-bottom:28px}.pad{padding-inline:max(16px,env(safe-area-inset-left))}
+h1,h2,h3{margin:0;line-height:1.2}h2{font-size:21px;margin:30px 0 10px}h3{font-size:17px;margin:20px 0 6px}ul{list-style:none;margin:0;padding:0}p{margin:6px 0}small{font-size:14px;color:var(--mut);display:block}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;background:var(--fill);font-weight:600;text-align:center}.go{min-height:48px;padding:0 20px;border-radius:12px;background:var(--acc);color:var(--on);font-weight:700;text-align:center}.go:disabled{background:var(--fill);color:var(--mut)}
+.seg{display:flex;background:var(--fill);border-radius:11px;padding:3px}.seg button{flex:1;min-height:40px;padding:0 12px;border-radius:9px;text-align:center;font-weight:600;color:var(--mut);white-space:nowrap}.seg [aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.d{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--sun);margin-inline-end:7px}.d.moon{background:var(--moon)}.d.mw{background:none;border:3px solid var(--mw)}
+.big3{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0}.big3 span{color:var(--mut);font-size:14px}.big3 b{display:block;font-size:20px;color:var(--ink);line-height:1.25}
+input[type=number],input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.red body::after{content:"";position:fixed;inset:0;background:#ff2a10;mix-blend-mode:multiply;pointer-events:none;z-index:9999}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+#placeBtn{flex:1;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center;gap:5px;padding-inline-start:4px}#placeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.date{display:flex;align-items:center;position:relative}.date>button{width:38px;height:44px;text-align:center;font-size:20px}.date label{position:relative;font-weight:600;white-space:nowrap;font-size:15px}.date input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}.date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+#nowBtn{min-height:36px;padding:0 11px;border-radius:9px;background:var(--fill);font-weight:600;color:var(--mut)}#nowBtn.on{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <button id="placeBtn" aria-label="選擇地點"><svg width="16" height="20" viewBox="0 0 16 20" fill="var(--acc)" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 5.5 8 12 8 12s8-6.500 8-12a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg><span id="placeName">札幌市</span></button>
+  <div class="date"><button id="prev" aria-label="前一天">‹</button><label><span id="dateText"></span><input id="dateIn" type="date" aria-label="日期"></label><button id="nextD" aria-label="後一天">›</button></div>
+  <button id="nowBtn">現在</button>
+</header>
+<main>
+<section id="t-plan">
+<style>
+#skyCv,#mapBox{display:block;width:100%;height:clamp(250px,40vh,420px)}#mapBox{position:relative;background:var(--fill)}#map{position:absolute;inset:0;background:transparent;z-index:0;font:inherit}
+.over{position:absolute;z-index:2;display:flex;gap:4px}.over .seg{background:color-mix(in srgb,var(--bg) 88%,transparent)}.over .seg button{min-height:36px;padding:0 10px;font-size:14px}.over .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#mapNote{position:absolute;inset:auto 12px 34px;z-index:1;margin:0;padding:8px 12px;border-radius:10px;background:var(--bg);font-size:14px;text-align:center}
+.pin{display:block;width:26px;height:26px;margin:4px;background:#c93a18;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 4px #0007}.pin.tgt{background:#15171a}.tip{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:13px;line-height:1;padding:4px 7px;border-radius:7px;white-space:nowrap}
+.tl{position:relative;height:66px;touch-action:none}.tl canvas{width:100%;height:100%;display:block;color:var(--mut)}.tl i{position:absolute;top:-6px;height:52px;width:3px;margin-inline-start:-1.5px;background:var(--ink);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}.tl input{position:absolute;inset:-6px 0 0;width:100%;height:72px;margin:0;opacity:0;cursor:ew-resize}.tl:focus-within{outline:3px solid var(--acc)}
+.nowrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}#clock{font-size:46px;font-weight:600;line-height:1}#phase{font-weight:700;font-size:18px}#next{color:var(--mut);font-size:15px}
+.vis{position:relative}
+.cols{display:grid;gap:0 40px}@media(min-width:820px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse}#bodies th{text-align:start;font-weight:600;white-space:nowrap}#bodies th,#bodies td{padding:10px 0;border-bottom:1px solid var(--line)}#bodies td{text-align:end;padding-inline-start:8px}#bodies td:last-child{color:var(--mut);font-size:15px}#bodies .off td{color:var(--mut)}
+#wx{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px}#wx span{font-size:14px;color:var(--mut)}#wx b{display:block;color:var(--ink);font-size:17px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#target ul{margin:4px 0 10px}#target li{padding:2px 0}
+.nf{display:grid;grid-template-columns:1fr 112px 32px;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.nf input{text-align:end;font-weight:600}.nf em{font-style:normal;color:var(--mut)}.nf.w{grid-template-columns:auto 1fr}.nf.w input{text-align:start}
+.link{color:var(--acc);font-weight:600;min-height:44px}
+</style>
+  <div class="vis"><div class="over" style="top:10px;right:10px"><div class="seg" id="views" role="group" aria-label="顯示方式"><button data-v="sky">天空</button><button data-v="map">地圖</button></div></div>
+  <canvas id="skyCv" role="img" aria-label="360 度天空：太陽、月亮與銀河在這一天的路徑"></canvas>
+  <div id="mapBox" hidden><div id="map"></div>
+    <div class="over" style="top:10px;left:10px"><div class="seg" id="picks" role="group" aria-label="點地圖時移動哪個圖釘"><button data-v="place" aria-pressed="true">移動相機</button><button data-v="target" aria-pressed="false">放目標</button></div></div>
+    <div class="over" style="bottom:28px;left:10px"><div class="seg" id="bases" role="group" aria-label="底圖"><button data-v="gsi">地圖</button><button data-v="photo">空照</button><button data-v="osm">全球</button></div></div>
+    <p id="mapNote" hidden style="bottom:76px">底圖載不進來。方位線仍然準確，正北朝上。</p></div></div>
+  <div class="tl"><canvas id="tlCv" aria-hidden="true"></canvas><i id="cursor"></i><input id="tl" type="range" min="0" max="1439" step="1" aria-label="時間"></div>
+  <div class="pad">
+    <div class="nowrow"><div id="clock">--:--</div><div style="flex:1"><div id="phase"></div><div id="next"></div></div></div>
+    <div class="cols"><div>
+      <table style="margin-top:12px"><tbody id="bodies"></tbody></table>
+      <div id="wx" hidden></div>
+      <div class="acts"><button class="go" id="findBtn">尋找時機</button><button class="btn" id="saveBtn">儲存計畫</button></div>
+    </div><div>
+      <h2>目標</h2>
+      <div id="tgtNone"><p>設定一座山、塔或建築，就能算出太陽、月亮何時剛好對上它。</p><button class="btn" id="tgtAdd">選擇目標</button></div>
+      <div id="tgtEdit" hidden><div id="target"></div>
+        <label class="nf w"><span>名稱</span><input id="tName" type="text" maxlength="40"></label>
+        <label class="nf"><span>目標海拔</span><input id="tElev" type="number" inputmode="numeric" step="any"><em>m</em></label>
+        <label class="nf"><span>建物高度</span><input id="tHeight" type="number" inputmode="numeric" min="0" step="any"><em>m</em></label>
+        <label class="nf"><span>你的海拔</span><input id="cElev" type="number" inputmode="numeric" step="any"><em>m</em></label>
+        <button class="link" id="tgtDel">移除目標</button></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="t-sky" class="pad" hidden>
+<style>
+.rows button{display:flex;align-items:center;width:100%;min-height:46px;border-bottom:1px solid var(--line);gap:12px;padding:6px 0}.rows i:not(.d){width:14px;height:30px;border-radius:4px;flex:none}.rows b{white-space:nowrap}#upcoming b{white-space:normal}
+.moonbox{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.moonbox>div:last-child{flex:1 1 180px}#moonData h3{margin-top:0;font-size:20px}dl{margin:4px 0}dl div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+.calh{display:flex;align-items:center;justify-content:space-between}.calh button{width:46px;height:46px;font-size:24px;text-align:center}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}#cal>span{color:var(--mut);font-size:14px}#cal button{display:grid;justify-items:center;padding:6px 0;border-radius:10px;text-align:center;font-size:14px}#cal button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+  <div class="cols"><div><h2>太陽 <small id="dayLen" style="display:inline;font-weight:400"></small></h2><ul id="sunList" class="rows"></ul></div>
+  <div><h2>月亮</h2><div class="moonbox"><div id="moonPic"></div><div id="moonData"></div></div><h2>銀河核心，當晚</h2><div id="core"></div>
+    <div class="calh"><h2 id="calTitle" style="margin:18px 0"></h2><div><button id="calPrev" aria-label="上個月">‹</button><button id="calNext" aria-label="下個月">›</button></div></div><div id="cal"></div></div></div>
+  <h2>接下來一年</h2><ul id="upcoming" class="rows"><li>計算中…</li></ul>
+</section>
+
+<section id="t-ar" hidden>
+<style>
+#t-ar{height:100%;max-width:none;padding:0;display:flex;flex-direction:column}.arv{position:relative;flex:1;min-height:260px;overflow:hidden;background:#0b1026}.arv video,.arv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;touch-action:none}
+.arb{padding:10px 16px 12px;display:grid;gap:8px}.arb label{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;font-weight:600}.arb input{accent-color:var(--acc);width:100%;height:32px}#arMsg{margin:0;font-size:15px;color:var(--mut)}
+#arGo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap}
+</style>
+  <div class="arv"><video id="arVid" playsinline muted></video><canvas id="arCv" tabindex="0" role="img" aria-label="天空視角，可拖動環顧"></canvas><button class="go" id="arGo">開啟相機與羅盤</button></div>
+  <div class="arb"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span id="arPos"></span><span id="arTime"></span></div>
+    <label><span>時間</span><input id="arTl" type="range" min="0" max="1439"></label><label><span>視野</span><input id="arFov" type="range" min="25" max="110"></label>
+    <div class="seg" id="arAim"><button data-v="Sun">對準太陽</button><button data-v="Moon">月亮</button><button data-v="Core">銀心</button><button data-v="target">目標</button></div>
+    <p id="arMsg">拖動畫面環顧四周。白框是目前焦段的取景範圍。</p></div>
+</section>
+
+<section id="t-tools" class="pad" hidden>
+<style>
+.top{display:flex;align-items:center;gap:6px;padding-top:max(14px,env(safe-area-inset-top));margin-bottom:8px}.top h1{font-size:28px}#toolBack{width:44px;height:44px;font-size:30px;margin-inline-start:-12px;text-align:center}
+#toolBody{max-width:620px;margin:auto}.tools button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:68px;padding:10px 0;border-bottom:1px solid var(--line)}.tools span{color:var(--mut);font-size:15px}.tools b{display:block;color:var(--ink);font-size:18px}.tools output{font-weight:700;font-size:18px;color:var(--acc);white-space:nowrap}
+.res{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px}.res strong{font-size:44px;line-height:1.1;font-weight:600}.res p:not(.big3){color:var(--mut)}
+#toolBody>.go{width:100%}.dl{display:block;margin-top:14px;color:var(--mut);font-size:15px}
+.dial{position:relative;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:var(--fill);-webkit-mask:linear-gradient(90deg,#0004,#000 30%,#000 70%,#0004);mask:linear-gradient(90deg,#0004,#000 30%,#000 70%,#0004)}.dial::-webkit-scrollbar{display:none}.dial>div{display:flex;width:max-content;padding-inline:calc(min(100vw - 32px,620px)/2 - 33px)}
+.dial b{flex:none;width:66px;height:58px;display:grid;place-items:center;scroll-snap-align:center;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer;background:linear-gradient(var(--mut),var(--mut)) 50% 100%/2px 9px no-repeat}.dial .on{color:var(--ink);font-weight:700;font-size:20px;background:linear-gradient(var(--acc),var(--acc)) 50% 100%/4px 14px no-repeat}
+.camline{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;color:var(--mut)}.camline select{color:var(--ink);font-weight:600}
+.fig{display:block;width:100%;height:130px;margin:6px 0}.fig.tall{height:230px}.note{font-size:15px;color:var(--mut)}.scroll{overflow-x:auto;margin-top:12px}.hyp th,.hyp td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}.hyp th:first-child{text-align:start}
+.pick button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:46px;align-items:center;border-bottom:1px solid var(--line);padding:4px 10px}.pick b{font-weight:500}.pick span{color:var(--mut);white-space:nowrap}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-radius:10px}.pick [aria-pressed=true] span{color:inherit}.pick [aria-pressed=true] b{font-weight:700}
+</style>
+  <div class="top"><button id="toolBack" aria-label="返回工具列表" onclick="S.tool=null;save();renderTools()">‹</button><h1 id="toolTitle">工具</h1></div><div id="toolBody"></div>
+</section>
+
+<section id="t-plans" class="pad" hidden>
+<style>
+.list li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.list li>button:first-of-type{flex:1;padding:12px 0;min-height:56px}.list b{display:block;font-size:17px}.list span{color:var(--mut);font-size:15px;display:block}.list .empty{display:block;padding:14px 0;color:var(--mut)}.list .done b{text-decoration:line-through}.list input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}.list label{padding:10px 0}.mini,.list a{flex:none;min-height:44px;padding:0 6px;color:var(--mut);font-weight:600;font-size:15px;display:grid;place-items:center;text-decoration:none}.list a{color:var(--acc)}
+.inl{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}.set{display:grid;gap:12px;max-width:620px}
+</style>
+  <div class="top"><h1>計畫</h1></div><ul id="planList" class="list"></ul>
+  <h2>我的拍攝點</h2><ul id="poiList" class="list"></ul><div class="inl"><input id="poiName" type="text" maxlength="40" placeholder="幫目前的地點取名" aria-label="拍攝點名稱"><button class="btn" id="poiAdd">儲存地點</button></div>
+  <h2>設定</h2><div class="set"><label class="camline"><span>相機</span><select id="camSel"></select></label><div class="seg" id="themes" role="group" aria-label="外觀"><button data-v="auto">跟隨系統</button><button data-v="light">淺色</button><button data-v="dark">深色</button></div><div class="seg"><button id="redBtn">夜視紅光模式</button></div>
+    <p class="note">紅光模式讓眼睛在暗處維持夜視，拍星空時使用。</p></div>
+  <h2>備份</h2><div class="set"><p class="note">資料只存在這台裝置的瀏覽器裡。換手機前先複製備份，再到新裝置貼上匯入。</p><textarea id="io" rows="3" aria-label="備份內容" placeholder="把備份文字貼在這裡"></textarea><div class="acts" style="margin:0"><button class="btn" id="exp">複製備份</button><button class="btn" id="imp">匯入</button></div></div>
+</section>
+</main>
+
+<style>
+nav{display:flex;justify-content:center;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;max-width:130px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current=page]{color:var(--acc)}
+#timer{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--ink);color:var(--bg);position:relative;font-weight:700;font-size:20px}#timer button{margin-inline-start:auto;min-height:40px;padding:0 10px;font-size:16px}#timerBar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc)}
+#toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;width:max-content;z-index:50}#toast.on{opacity:1;pointer-events:auto}#toast button{color:inherit;text-decoration:underline;padding:6px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100vw);max-width:none;max-height:88%;margin:auto auto 0;border-radius:20px 20px 0 0}@media(min-width:620px){dialog{margin:auto;border-radius:20px}}dialog::backdrop{background:#0008}dialog>div{padding:16px 16px calc(18px + env(safe-area-inset-bottom))}.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.dh h2{margin:0}.dh button{min-height:44px;padding:0 6px;font-weight:600;color:var(--acc)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 label{font-size:15px;color:var(--mut)}.g2 input,.g2 select{color:var(--ink);font-weight:600}
+</style>
+<div id="timer" hidden><span id="timerText"></span><button onclick="S.timer=null;save();tickTimer()">取消</button><i id="timerBar"></i></div>
+<nav aria-label="分頁">
+  <button data-tab="plan"><svg viewBox="0 0 24 24"><path d="M2 18h20M5 18a7 7 0 0 1 14 0M12 4v3M4.500 8.500l2 2M19.500 8.500l-2 2"/></svg>規劃</button>
+  <button data-tab="sky"><svg viewBox="0 0 24 24"><path d="M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500ZM18 3v4M16 5h4"/></svg>天象</button>
+  <button data-tab="ar"><svg viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><circle cx="12" cy="12" r="3.500"/></svg>AR</button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 3 4.500 7.800M20.800 10h-9M18 18.700l-4.500-7.800M12 21l-4.500-7.800M3.200 14h9M6 5.300l4.500 7.800"/></svg>工具</button>
+  <button data-tab="plans"><svg viewBox="0 0 24 24"><path d="M4 6l1.500 1.500L8 5M4 13l1.500 1.500L8 12M4 20l1.500 1.500L8 19M12 6h8M12 13h8M12 20h8"/></svg>計畫</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<dialog id="places" aria-label="選擇地點"><div><div class="dh"><h2>地點</h2><button data-close>關閉</button></div>
+  <form id="pGo" class="inl"><input id="pQ" type="search" placeholder="地名，或 43.0621, 141.3544" aria-label="搜尋地點"><button class="go">搜尋</button></form>
+  <button class="link" id="pHere" type="button">使用目前位置</button><p id="pStat" class="note" role="status"></p><div id="pList" class="list"></div></div></dialog>
+
+<dialog id="find" aria-label="尋找時機"><div><div class="dh"><h2>尋找時機</h2><button data-close>關閉</button></div><p id="fHint" class="note"></p>
+  <div class="g2"><label>天體<select id="fBody"><option value="Moon">月亮</option><option value="Sun">太陽</option><option value="Core">銀河核心</option></select></label><label>方位（度）<input id="fAz" type="number" inputmode="decimal" step="any"></label>
+  <label>高度下限（度）<input id="fMin" type="number" inputmode="text" step="any"></label><label>高度上限（度）<input id="fMax" type="number" inputmode="text" step="any"></label>
+  <label>從<input id="fFrom" type="date"></label><label>期間<select id="fSpan"><option value="31">1 個月</option><option value="183">半年</option><option value="366" selected>1 年</option><option value="1096">3 年</option></select></label>
+  <label>光線<select id="fLight"><option value="">不限</option><option value="soft">黃金或藍調</option><option value="golden">黃金時刻</option><option value="blue">藍調時刻</option><option value="dark">全暗</option><option value="day">日間</option></select></label><label id="fLitBox">月面至少<select id="fLit"><option value="0">不限</option><option value="50">50%</option><option value="90">90%</option><option value="97">97%（近滿月）</option></select></label></div>
+  <button class="go" id="fGo" style="width:100%;margin-top:14px">開始找</button><p id="fStat" class="note" role="status"></p><ul id="fList" class="list"></ul></div></dialog>
+
+<dialog id="saveDlg" aria-label="儲存計畫"><div><div class="dh"><h2>儲存計畫</h2><button data-close>取消</button></div><p id="sWhen"></p><form id="sForm" class="set"><input id="sName" type="text" maxlength="60" aria-label="計畫名稱"><textarea id="sNote" rows="3" maxlength="500" placeholder="備註：機位、器材、停車" aria-label="備註"></textarea><button class="go">儲存</button></form></div></dialog>
+
+<script src="lib/astronomy.js"></script><script src="lib/leaflet.js"></script>
+<script src="js/data.js"></script><script src="js/astro.js"></script><script src="js/calc.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script><script src="js/tools.js"></script><script src="js/ar.js"></script>
+<script>boot()</script>
+</body>
+</html>
