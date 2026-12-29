@@ -1,5 +1,5 @@
 // 離線可用：程式檔先用網路最新版，沒訊號時用快取。地圖與天氣不快取。
-const V = "koyomi-1", FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "lib/astronomy.js", "lib/leaflet.js", "lib/leaflet.css", ...["data", "astro", "calc", "draw", "app", "tools", "ar"].map(f => `js/${f}.js`)]
+const V = "koyomi-2", FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png", "lib/astronomy.js", "lib/leaflet.js", "lib/leaflet.css", ...["data", "astro", "calc", "draw", "app", "tools", "guide", "ar"].map(f => `js/${f}.js`)]
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("koyomi-") && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())))
 self.addEventListener("fetch", e => {

@@ -317,6 +317,7 @@ function boot() {
   $("#toast").onclick = e => { if (e.target.id === "undo") { undo(); toast("已復原") } }
   $("#exp").onclick = async () => { $("#io").value = pack(); try { await navigator.clipboard.writeText(pack()); toast("備份文字已複製") } catch (e) { $("#io").select(); toast("請手動複製框裡的文字") } }
   $("#imp").onclick = () => importData($("#io").value)
+  $$("#toolSeg button").forEach(b => b.onclick = () => { S.seg = b.dataset.v; save(); renderTools() })
   $("#redBtn").onclick = () => { S.red = !S.red; save(); applyTheme(); refresh() }
   $$("#themes button").forEach(b => b.onclick = () => { S.theme = b.dataset.v; save(); applyTheme(); refresh() })
   $("#camSel").innerHTML = Object.entries(CAMS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join(""); $("#camSel").value = S.cam; $("#camSel").onchange = e => pickCam(e.target.value)

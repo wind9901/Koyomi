@@ -31,6 +31,7 @@ const AR = {
     cv.onpointerup = cv.onpointercancel = e => { pts.delete(e.pointerId); p = null; save() }
     cv.onkeydown = e => { const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 5], ArrowDown: [0, -5] }[e.key]; if (d) { e.preventDefault(); this.view.az = mod(this.view.az + d[0], 360); this.view.alt = clamp(this.view.alt + d[1], -30, 88); this.dirty = true } }
     $("#arGo").onclick = () => this.enable(); $("#arFov").value = S.arFov; $("#arFov").oninput = e => { S.arFov = +e.target.value; save(); this.dirty = true }
+    $("#arGuide").innerHTML = GUIDES.map(g => `<option value="${g[0]}">${g[1]}</option>`).join(""); $("#arGuide").value = S.guide || ""; $("#arGuide").onchange = e => { S.guide = e.target.value; save(); this.dirty = true }
     $("#arTl").oninput = e => { setTime(dayInfo(S.t, S.place).t0 + e.target.value * MIN) }
     $$("#arAim button").forEach(b => b.onclick = () => this.aim(b.dataset.v))
     this.onOri = e => this.orient(e)
@@ -93,6 +94,10 @@ const AR = {
     // 相機取景框（跟手機同方向）
     const L = cur(), port = h > w, fw = (port ? L.h : L.w) / L.f * F, fh = (port ? L.w : L.h) / L.f * F; g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5
     if (fw < w * 1.5) { g.strokeRect(w / 2 - fw / 2, h / 2 - fh / 2, fw, fh); if (fw > 50) label(g, S.focal + "mm", w / 2, Math.max(h / 2 - fh / 2 + 14, 14), "#fff") }
+    if (S.guide) {   // 構圖線畫在取景框內；框比畫面大時改用整個畫面
+      const gw = Math.min(fw, w), gh = gw === fw ? Math.min(fh, h) : h, path = new Path2D(guidePaths(S.guide, gw, gh).join("")); g.save(); g.translate(w / 2 - gw / 2, h / 2 - gh / 2)
+      g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = 3.5; g.stroke(path); g.strokeStyle = "#ffe08a"; g.lineWidth = 1.5; g.stroke(path); g.restore()
+    }
     g.beginPath(); g.moveTo(w / 2 - 7, h / 2); g.lineTo(w / 2 + 7, h / 2); g.moveTo(w / 2, h / 2 - 7); g.lineTo(w / 2, h / 2 + 7); g.stroke()
     $("#arPos").textContent = `${dir16(azOf(b.f))} ${Math.round(azOf(b.f))}°　仰角 ${deg(altOf(b.f))}`; $("#arTime").textContent = hm(S.t)
     const tl = $("#arTl"); tl.max = Math.round((info.t1 - info.t0) / MIN) - 1; if (document.activeElement !== tl) tl.value = Math.round((S.t - info.t0) / MIN)

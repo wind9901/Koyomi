@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>KOYOMI 攝影曆</title>
-<meta name="claude:search" content="Photography planning app in Traditional Chinese for phones. Plan shots by sun, moon and Milky Way position on a live sky panorama or map, find dates when the moon or sun lines up with a subject, look around an AR sky, and use calculators for ND exposure, depth of field, field of view, time-lapse, sharp stars and star trails. Similar to a field ephemeris or photo planner.">
+<meta name="claude:search" content="Photography planning app in Traditional Chinese for phones. Plan shots by sun, moon and Milky Way position on a live sky panorama or map, find dates when the moon or sun lines up with a subject, look around an AR sky, learn composition from illustrated recipes for portraits, landscapes, snow, stars, street, buildings and food, and use calculators for ND exposure, depth of field, field of view, time-lapse, sharp stars and star trails. Similar to a field ephemeris or photo planner.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="KOYOMI">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}#bodies th{text-align:start;font-weigh
 </style>
   <div class="arv"><video id="arVid" playsinline muted></video><canvas id="arCv" tabindex="0" role="img" aria-label="天空視角，可拖動環顧"></canvas><button class="go" id="arGo">開啟相機與羅盤</button></div>
   <div class="arb"><div style="display:flex;justify-content:space-between;gap:10px;font-weight:600"><span id="arPos"></span><span id="arTime"></span></div>
-    <label><span>時間</span><input id="arTl" type="range" min="0" max="1439"></label><label><span>視野</span><input id="arFov" type="range" min="25" max="110"></label>
+    <label><span>時間</span><input id="arTl" type="range" min="0" max="1439"></label><label><span>視野</span><input id="arFov" type="range" min="25" max="110"></label><label><span>構圖</span><select id="arGuide" aria-label="構圖線"></select></label>
     <div class="seg" id="arAim"><button data-v="Sun">對準太陽</button><button data-v="Moon">月亮</button><button data-v="Core">銀心</button><button data-v="target">目標</button></div>
     <p id="arMsg">拖動畫面環顧四周。白框是目前焦段的取景範圍。</p></div>
 </section>
@@ -117,10 +117,16 @@ table{width:100%;border-collapse:collapse}#bodies th{text-align:start;font-weigh
 .dial{position:relative;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;background:var(--fill);-webkit-mask:linear-gradient(90deg,#0004,#000 30%,#000 70%,#0004);mask:linear-gradient(90deg,#0004,#000 30%,#000 70%,#0004)}.dial::-webkit-scrollbar{display:none}.dial>div{display:flex;width:max-content;padding-inline:calc(min(100vw - 32px,620px)/2 - 33px)}
 .dial b{flex:none;width:66px;height:58px;display:grid;place-items:center;scroll-snap-align:center;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer;background:linear-gradient(var(--mut),var(--mut)) 50% 100%/2px 9px no-repeat}.dial .on{color:var(--ink);font-weight:700;font-size:20px;background:linear-gradient(var(--acc),var(--acc)) 50% 100%/4px 14px no-repeat}
 .camline{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;color:var(--mut)}.camline select{color:var(--ink);font-weight:600}
+#toolSeg{max-width:620px;margin:0 auto 14px}.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}@media(min-width:600px){.themes{grid-template-columns:repeat(3,minmax(0,1fr))}}.themes button{width:100%}.themes b{display:block;font-size:18px;margin-top:6px}
+.scn{display:block;width:100%;border-radius:12px;overflow:hidden}.scn.th{aspect-ratio:3/2}.scn.th.v{object-fit:cover}.gl path{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:7 5;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1.5px #000)}
+.wide{width:100%;margin-top:18px}.lead{font-size:18px;margin:0 0 4px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.gh h2{margin:0}.rec{padding:16px 0 10px;border-bottom:1px solid var(--line)}.rec h3{font-size:20px;margin:12px 0 4px}.rec ol,.bad{margin:8px 0;padding-inline-start:22px}.rec li,.bad li{padding:3px 0}.bad{list-style:disc}
+.rec.v{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 16px;align-items:start}.rec.v h3{margin-top:0}
+.file{display:grid;place-items:center;position:relative;width:100%}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}.ph{position:relative;margin-top:14px}.ph img{display:block;width:100%;border-radius:8px}.ph svg{position:absolute;inset:0;width:100%;height:100%}
 .fig{display:block;width:100%;height:130px;margin:6px 0}.fig.tall{height:230px}.note{font-size:15px;color:var(--mut)}.scroll{overflow-x:auto;margin-top:12px}.hyp th,.hyp td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}.hyp th:first-child{text-align:start}
 .pick button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:46px;align-items:center;border-bottom:1px solid var(--line);padding:4px 10px}.pick b{font-weight:500}.pick span{color:var(--mut);white-space:nowrap}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-radius:10px}.pick [aria-pressed=true] span{color:inherit}.pick [aria-pressed=true] b{font-weight:700}
 </style>
-  <div class="top"><button id="toolBack" aria-label="返回工具列表" onclick="S.tool=null;save();renderTools()">‹</button><h1 id="toolTitle">工具</h1></div><div id="toolBody"></div>
+  <div class="top"><button id="toolBack" aria-label="返回" onclick="toolBack()">‹</button><h1 id="toolTitle">工具</h1></div><div class="seg" id="toolSeg" role="group" aria-label="工具類型"><button data-v="guide">構圖指南</button><button data-v="calc">計算工具</button></div><div id="toolBody"></div>
 </section>
 
 <section id="t-plans" class="pad" hidden>
@@ -167,7 +173,7 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 <dialog id="saveDlg" aria-label="儲存計畫"><div><div class="dh"><h2>儲存計畫</h2><button data-close>取消</button></div><p id="sWhen"></p><form id="sForm" class="set"><input id="sName" type="text" maxlength="60" aria-label="計畫名稱"><textarea id="sNote" rows="3" maxlength="500" placeholder="備註：機位、器材、停車" aria-label="備註"></textarea><button class="go">儲存</button></form></div></dialog>
 
 <script src="lib/astronomy.js"></script><script src="lib/leaflet.js"></script>
-<script src="js/data.js"></script><script src="js/astro.js"></script><script src="js/calc.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script><script src="js/tools.js"></script><script src="js/ar.js"></script>
+<script src="js/data.js"></script><script src="js/astro.js"></script><script src="js/calc.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script><script src="js/tools.js"></script><script src="js/guide.js"></script><script src="js/ar.js"></script>
 <script>boot()</script>
 </body>
 </html>

@@ -97,9 +97,12 @@ const TOOLS = [
       onNum("r1", v => { o.exp = v; up() }); onNum("r2", v => { o.gap = v; up() }); up(); requestAnimationFrame(up)
     } },
 ]
+function toolBack() { S.tool = S.from || null; S.from = null; save(); $("main").scrollTop = 0; renderTools() }
 function renderTools() {
-  const t = TOOLS.find(x => x.id === S.tool), el = $("#toolBody"); $("#toolBack").hidden = !t; $("#toolTitle").textContent = t ? t.n : "工具"
-  if (!t) { el.innerHTML = `<ul class="tools">${TOOLS.map(x => `<li><button data-id="${x.id}"><span><b>${x.n}</b>${x.d}</span><output>${x.sum()}</output></button></li>`).join("")}</ul>`; el.onclick = e => { const b = e.target.closest("[data-id]"); if (b) { S.tool = b.dataset.id; el.onclick = null; save(); $("main").scrollTop = 0; renderTools() } }; return }
+  const t = TOOLS.find(x => x.id === S.tool), el = $("#toolBody"), G = isGuide(); $("#toolBack").hidden = !t && !G; $("#toolSeg").hidden = !!t || G; $("#toolTitle").textContent = t ? t.n : "工具"
+  if (G) { el.onclick = null; return renderTheme(el) }
+  const seg = S.seg || "guide"; $$("#toolSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === seg))
+  if (!t) { el.innerHTML = seg === "guide" ? guideList() : `<ul class="tools">${TOOLS.map(x => `<li><button data-id="${x.id}"><span><b>${x.n}</b>${x.d}</span><output>${x.sum()}</output></button></li>`).join("")}</ul>`; el.onclick = e => { const b = e.target.closest("[data-id]"); if (b) { S.tool = b.dataset.id; el.onclick = null; save(); $("main").scrollTop = 0; renderTools() } }; return }
   el.onclick = null; t.render(el); const c = $("#tcam"); if (c) c.onchange = e => pickCam(e.target.value)
 }
 
