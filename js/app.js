@@ -29,7 +29,7 @@ function setTarget(p) { S.target = p && { elev: 0, height: 0, ...p }; save(); re
 
 function refresh() {
   $("#placeName").textContent = S.place.name
-  $("#dateText").textContent = TZ.parts(S.t).y === TZ.parts(Date.now()).y ? md(S.t) : ymd(S.t); $("#dateIn").value = isoDay(S.t)
+  const dp = TZ.parts(S.t); $("#dateText").textContent = dp.y === TZ.parts(Date.now()).y ? `${dp.m}/${dp.d} ${md(S.t).match(/（(.)）/)?.[1] || ""}` : `${dp.y}/${dp.m}/${dp.d}`; $("#dateIn").value = isoDay(S.t)
   $("#nowBtn").classList.toggle("on", live)
   if (S.tab === "plan") renderPlan()
   if (S.tab === "sky") renderAlmanac()

@@ -28,15 +28,16 @@ input[type=number],input[type=text],input[type=search],input[type=date],select,t
 </head>
 <body>
 <style>
-header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:4px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 #placeBtn{flex:1;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center;gap:5px;padding-inline-start:4px}#placeName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.date{display:flex;align-items:center;position:relative}.date>button{width:38px;height:44px;text-align:center;font-size:20px}.date label{position:relative;font-weight:600;white-space:nowrap;font-size:15px}.date input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}.date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
-#nowBtn{min-height:36px;padding:0 11px;border-radius:9px;background:var(--fill);font-weight:600;color:var(--mut)}#nowBtn.on{background:var(--ink);color:var(--bg)}
+.date{display:flex;align-items:center;position:relative}.date>button{width:32px;height:44px;text-align:center;font-size:20px}.date label{position:relative;font-weight:600;white-space:nowrap;font-size:15px}.date input{position:absolute;inset:0;opacity:0;min-height:0;padding:0;cursor:pointer}.date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+#nowBtn{min-height:36px;padding:0 9px;border-radius:9px;background:var(--fill);font-weight:600;color:var(--mut)}#nowBtn.on{background:var(--ink);color:var(--bg)}
+.q{flex:none;width:34px;height:44px;display:grid;place-items:center;font-weight:700;color:var(--mut);position:relative}.q::before{content:"";position:absolute;width:26px;height:26px;border:2px solid currentColor;border-radius:50%}.top .q{margin-inline-start:auto}
 </style>
 <header>
   <button id="placeBtn" aria-label="選擇地點"><svg width="16" height="20" viewBox="0 0 16 20" fill="var(--acc)" aria-hidden="true"><path d="M8 0a8 8 0 0 0-8 8c0 5.5 8 12 8 12s8-6.500 8-12a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg><span id="placeName">札幌市</span></button>
   <div class="date"><button id="prev" aria-label="前一天">‹</button><label><span id="dateText"></span><input id="dateIn" type="date" aria-label="日期"></label><button id="nextD" aria-label="後一天">›</button></div>
-  <button id="nowBtn">現在</button>
+  <button id="nowBtn">現在</button><button class="q" data-help aria-label="教學與說明">?</button>
 </header>
 <main>
 <section id="t-plan">
@@ -122,11 +123,11 @@ table{width:100%;border-collapse:collapse}#bodies th{text-align:start;font-weigh
 .wide{width:100%;margin-top:18px}.lead{font-size:18px;margin:0 0 4px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .gh{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.gh h2{margin:0}.rec{padding:16px 0 10px;border-bottom:1px solid var(--line)}.rec h3{font-size:20px;margin:12px 0 4px}.rec ol,.bad{margin:8px 0;padding-inline-start:22px}.rec li,.bad li{padding:3px 0}.bad{list-style:disc}
 .rec.v{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 16px;align-items:start}.rec.v h3{margin-top:0}
-.rec .link+.link{margin-inline-start:22px}.pick{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}.pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}.file{display:grid;place-items:center;position:relative;width:100%}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}.ph{position:relative;margin-top:14px}.ph img{display:block;width:100%;border-radius:8px}.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.rec .link+.link{margin-inline-start:22px}.swap{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}.swap input{position:absolute;inset:0;opacity:0;cursor:pointer}.swap:focus-within{outline:3px solid var(--acc);outline-offset:2px}.file{display:grid;place-items:center;position:relative;width:100%}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}.ph{position:relative;margin-top:14px}.ph img{display:block;width:100%;border-radius:8px}.ph svg{position:absolute;inset:0;width:100%;height:100%}
 .fig{display:block;width:100%;height:130px;margin:6px 0}.fig.tall{height:230px}.note{font-size:15px;color:var(--mut)}.scroll{overflow-x:auto;margin-top:12px}.hyp th,.hyp td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}.hyp th:first-child{text-align:start}
 .pick button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:46px;align-items:center;border-bottom:1px solid var(--line);padding:4px 10px}.pick b{font-weight:500}.pick span{color:var(--mut);white-space:nowrap}.pick [aria-pressed=true]{background:var(--ink);color:var(--bg);border-radius:10px}.pick [aria-pressed=true] span{color:inherit}.pick [aria-pressed=true] b{font-weight:700}
 </style>
-  <div class="top"><button id="toolBack" aria-label="返回" onclick="toolBack()">‹</button><h1 id="toolTitle">工具</h1></div><div class="seg" id="toolSeg" role="group" aria-label="工具類型"><button data-v="guide">構圖指南</button><button data-v="calc">計算工具</button></div><div id="toolBody"></div>
+  <div class="top"><button id="toolBack" aria-label="返回" onclick="toolBack()">‹</button><h1 id="toolTitle">工具</h1><button class="q" data-help aria-label="教學與說明">?</button></div><div class="seg" id="toolSeg" role="group" aria-label="工具類型"><button data-v="guide">構圖指南</button><button data-v="calc">計算工具</button></div><div id="toolBody"></div>
 </section>
 
 <section id="t-plans" class="pad" hidden>
@@ -134,7 +135,7 @@ table{width:100%;border-collapse:collapse}#bodies th{text-align:start;font-weigh
 .list li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.list li>button:first-of-type{flex:1;padding:12px 0;min-height:56px}.list b{display:block;font-size:17px}.list span{color:var(--mut);font-size:15px;display:block}.list .empty{display:block;padding:14px 0;color:var(--mut)}.list .done b{text-decoration:line-through}.list input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}.list label{padding:10px 0}.mini,.list a{flex:none;min-height:44px;padding:0 6px;color:var(--mut);font-weight:600;font-size:15px;display:grid;place-items:center;text-decoration:none}.list a{color:var(--acc)}
 .inl{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}.set{display:grid;gap:12px;max-width:620px}
 </style>
-  <div class="top"><h1>計畫</h1></div><ul id="planList" class="list"></ul>
+  <div class="top"><h1>計畫</h1><button class="q" data-help aria-label="教學與說明">?</button></div><ul id="planList" class="list"></ul>
   <h2>我的拍攝點</h2><ul id="poiList" class="list"></ul><div class="inl"><input id="poiName" type="text" maxlength="40" placeholder="幫目前的地點取名" aria-label="拍攝點名稱"><button class="btn" id="poiAdd">儲存地點</button></div>
   <h2>設定</h2><div class="set"><label class="camline"><span>相機</span><select id="camSel"></select></label><div class="seg" id="themes" role="group" aria-label="外觀"><button data-v="auto">跟隨系統</button><button data-v="light">淺色</button><button data-v="dark">深色</button></div><div class="seg"><button id="redBtn">夜視紅光模式</button></div>
     <p class="note">紅光模式讓眼睛在暗處維持夜視，拍星空時使用。</p></div>
@@ -172,8 +173,23 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,
 
 <dialog id="saveDlg" aria-label="儲存計畫"><div><div class="dh"><h2>儲存計畫</h2><button data-close>取消</button></div><p id="sWhen"></p><form id="sForm" class="set"><input id="sName" type="text" maxlength="60" aria-label="計畫名稱"><textarea id="sNote" rows="3" maxlength="500" placeholder="備註：機位、器材、停車" aria-label="備註"></textarea><button class="go">儲存</button></form></div></dialog>
 
+<dialog id="help" aria-labelledby="helpT"><div><div class="dh"><h2 id="helpT" tabindex="-1" autofocus>教學與說明</h2><button data-close id="helpX">關閉</button></div>
+  <div class="seg" id="helpSeg" role="group" aria-label="內容"><button data-v="learn">跟著做</button><button data-v="faq">說明</button></div><div id="helpBody"></div></div></dialog>
+
+<style>
+#helpBody .lead{margin:14px 0 0}#helpBody .tools{margin-top:8px}#helpBody .wide{margin-top:14px}.tools output.ok{color:var(--mut);font-size:15px}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;font-weight:700;font-size:18px;cursor:pointer;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}.faq [open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.faq details[open]{padding-bottom:10px}.faq ol{margin:6px 0;padding-inline-start:22px}.faq dd{text-align:end}
+.touring #toast{display:none}.touring #places>div{padding-bottom:240px}#helpT{outline:0}
+#tour{position:fixed;inset:0;z-index:40;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:visible;pointer-events:none}#tour::backdrop{display:none}
+#tourS,#tourCover{position:fixed;inset:0;pointer-events:auto}#tourS{background:#000a}
+#tourR{position:fixed;border:3px solid var(--acc);pointer-events:none;box-shadow:0 0 0 2px #fff}
+#tourB{position:fixed;left:12px;top:12px;width:min(400px,calc(100vw - 24px));padding:14px 16px;border-radius:16px;background:var(--bg);pointer-events:auto;outline:0;box-shadow:0 6px 24px #0006}#tourB h2{margin:4px 0 4px;font-size:20px}#tourB p{margin:0}
+.tt{display:flex;align-items:center;justify-content:space-between;color:var(--mut);font-size:14px;font-weight:600}.tt button{min-height:36px;padding:0 4px;color:var(--mut);font-weight:600}.tb{display:flex;gap:10px;margin-top:14px}.tb>*{flex:1}#tourPrev{flex:0 0 auto}
+</style>
+<aside id="tour" hidden><div id="tourS"></div><div id="tourCover"></div><div id="tourR"></div><div id="tourB" role="dialog" aria-labelledby="tourH" aria-describedby="tourP" tabindex="-1"><div class="tt"><span id="tourN"></span><button id="tourX">結束教學</button></div><h2 id="tourH"></h2><p id="tourP" aria-live="polite"></p><div class="tb"><button class="btn" id="tourPrev">上一步</button><button class="go" id="tourNext">下一步</button></div></div></aside>
+
 <script src="lib/astronomy.js"></script><script src="lib/leaflet.js"></script>
-<script src="js/data.js"></script><script src="js/astro.js"></script><script src="js/calc.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script><script src="js/tools.js"></script><script src="js/guide.js"></script><script src="js/ar.js"></script>
-<script>boot()</script>
+<script src="js/data.js"></script><script src="js/astro.js"></script><script src="js/calc.js"></script><script src="js/draw.js"></script><script src="js/app.js"></script><script src="js/tools.js"></script><script src="js/guide.js"></script><script src="js/ar.js"></script><script src="js/learn.js"></script>
+<script>boot();bootLearn()</script>
 </body>
 </html>
